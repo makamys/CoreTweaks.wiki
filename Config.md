@@ -42,7 +42,7 @@ Comma-separated list of methods to profile. The results will be written to ./cor
 Prints server run time. [default: false]
 
 ### wireframe
-Render world in wireframe mode. Tip: if this is enabled when the game is started, you will be able to toggle it without restarting the game, only the world needs to be reloaded. [default: false]
+Render world in wireframe mode. Tip: If this is enabled when the game is started, you will be able to toggle it without restarting the game, only the world needs to be reloaded. [default: false]
 
 # optimizations
 
@@ -50,7 +50,7 @@ Render world in wireframe mode. Tip: if this is enabled when the game is started
 Faster implementation of ChunkProviderClient#chunkMapping. From 1.16 (I don't know when exactly it was added). Might be a little buggy (it should only cause client-side errors though). [default: false]
 
 ### fastFolderTexturePack
-Use the optimization that speeds up loading folder resource packs? [default: true]
+Cache the file paths contained in folder resource packs. Fixes the extreme load time penalty they cause in large modpacks. [default: true]
 
 ### fcOptimizeTextureUpload
 Removes the call to GL11#getInteger in FastCraft's texture upload handler during texture stitching and uses a cached value instead. Fixes the slowness of texture stitching that happens when OptiFine and FastCraft are both present, and mipmapping is enabled. [default: true]
@@ -87,9 +87,9 @@ The type of transformer caching to use.
 
 NONE: None
 
-LITE: Cache individual transformations of select transformers. Reduces startup time. Relatively safe.
+LITE: Cache individual transformations of select transformers. Reduces startup time. Safe.
 
-FULL: Cache the entire transformer chain. Reduces startup time further, but breaks with many things. [default: LITE]
+FULL: Cache the entire transformer chain. Reduces startup time further, but breaks with many mods. [default: LITE]
 
 # transformer_cache_full
 
@@ -163,7 +163,7 @@ ALWAYS_TRANSPARENT: Always render clouds as transparent (how it is in b1.7.3 and
 ALWAYS_OPAQUE: Always render clouds as opaque
 
 ### crashHandler
-Lets you survive crashes without the game exiting, usually. Not compatible with BetterCrashes. [default: true]
+Lets you survive crashes without the game exiting, usually. Not compatible with other mods that do the same thing. [default: true]
 
 ### disableFog
 Disables fog. Simple as. [default: false]
