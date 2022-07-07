@@ -3,6 +3,12 @@
 ### fixDisplayListDelete
 Fixes graphical glitches that happen after recovering from a game crash, caused by world renderer display lists getting deleted but never reallocated. From 1.12. [default: true]
 
+### fixDoubleEat
+Fixes an extra food item sometimes getting silently consumed (MC-849) [default: true]
+
+### fixForgeChatLinkCrash
+Fixes crash when certain invalid URLs appear in chat. Incompatible with Hodgepodge 1.6.14 and higher, which already does this. [default: false]
+
 ### fixHeightmapRange
 Fixes heightmap calculation not including the top layer of 16x16x16 regions, causing lighting errors (MC-7508) [default: true]
 
@@ -26,11 +32,17 @@ Creates a report of how long each step of startup loading took in ./coretweaks/o
 ### frameProfilerHooks
 Insert hooks that lets the frame profiler profile various parts of frame rendering. Highly recommended if you are using the frame profiler. [default: false]
 
-### frameProfilerMethods
-Comma-separated list of methods to profile. The results will be written to ./coretweaks/out/frameprofiler.csv. Currently only the call count is measured. Method names have the syntax of `<canonical class name>.<method name>`, like `some.package.SomeClass.method`. [default: ]
+### frameProfilerPrint
+Print render tick times to log periodically. [default: false]
+
+### profilerMethods
+Comma-separated list of methods to profile. The results will be written to ./coretweaks/out/profiler-<timestamp>.csv. Currently only the call count is measured. Method names have the syntax of `<canonical class name>.<method name>`, like `some.package.SomeClass.method`. [default: ]
 
 ### serverRunTimePrinter
 Prints server run time. [default: false]
+
+### wireframe
+Render world in wireframe mode. Tip: if this is enabled when the game is started, you will be able to toggle it without restarting the game, only the world needs to be reloaded. [default: false]
 
 # optimizations
 
@@ -47,10 +59,10 @@ Removes the call to GL11#getInteger in FastCraft's texture upload handler during
 Reduces the unnecessary work FMLDeobfuscationRemapper does when we are in a deobfuscated (i.e. development) environment. [default: true]
 
 ### forgeFastProgressBar
-Don't update progress bar on steps [default: true]
+Don't update progress bar on steps. Only active if splash is disabled. [default: true]
 
 ### forgeFastStepMessageStrip
- [default: true]
+Don't strip unusual characters from bar step messages. Only active if splash is disabled. [default: true]
 
 ### forgeModDiscovererSkipKnownLibraries
 Skip over known libraries during Forge mod discovery. From Forge 1.12 (added in 1.9) [default: true]
@@ -59,7 +71,7 @@ Skip over known libraries during Forge mod discovery. From Forge 1.12 (added in 
 Optimizes WorldServer#getPendingBlockUpdates. OptiFine also does this, but this won't have an effect when OF is present, so there's no conflict. [default: true]
 
 ### jarDiscovererCache
-Cache jar discoverer results. Not compatible with FoamFix's memory leak fix (which by the way is unnecessary since this doubles as that). [default: true]
+Cache jar discoverer results (and fix a memory leak as a nice bonus). [default: true]
 
 ### ofOptimizeWorldRenderer
 Replaces the reflection OptiFine uses to access Forge methods in WorldRenderer#updateRenderer with direct calls to those methods. Small speedup during chunk updates. [default: true]
@@ -135,7 +147,7 @@ because the same class is often transformed more than once. This option sets the
 # transformer_cache_lite
 
 ### transformersToCache
-Canonical class names of the transformers that should be cached. [default: [cpw.mods.fml.common.asm.transformers.DeobfuscationTransformer], [codechicken.core.asm.MCPDeobfuscationTransformer], [net.minecraftforge.classloading.FluidIdTransformer], [cpw.mods.fml.common.asm.transformers.SideTransformer], [cpw.mods.fml.common.asm.transformers.TerminalTransformer], [cpw.mods.fml.common.asm.transformers.EventSubscriptionTransformer]]
+Canonical class names of the transformers that should be cached. [default: [cpw.mods.fml.common.asm.transformers.DeobfuscationTransformer], [codechicken.core.asm.MCPDeobfuscationTransformer], [net.minecraftforge.classloading.FluidIdTransformer], [cpw.mods.fml.common.asm.transformers.SideTransformer], [cpw.mods.fml.common.asm.transformers.TerminalTransformer]]
 
 # tweaks
 
@@ -153,12 +165,24 @@ ALWAYS_OPAQUE: Always render clouds as opaque
 ### crashHandler
 Lets you survive crashes without the game exiting, usually. Not compatible with BetterCrashes. [default: true]
 
+### disableFog
+Disables fog. Simple as. [default: false]
+
 ### forceUncapFramerate
 Uncaps framerate even when framelimiter is enabled. The framerate limit will only be used to decide how much time to spend updating chunks each frame. Vanilla Beta 1.7.3 behavior. It seems to make things worse though, at least with OptiFine. [default: false]
 
 ### lightFixStare
 Causes lighting updates around the block the player is looking at. A workaround for lighting errors that lets you fix them by staring at them. Useful in the Nether. [default: true]
 
+### minFarPlaneDistance
+The distance of the view fustrum's far plane will be clamped above this value. Setting this to 180 or higher fixes clipping in OptiFine's custom skybox that happens when using lower render distances. Set this to a negative value to disable this tweak. [range: -1.0 ~ 3.4028235E38, default: 180.0]
+
 ### ofFixUpdateRenderersReturnValue
 Fixes OptiFine's implementation of updateRenderers returning the opposite value of what it should (probably a bug). Only effective when framerate limiter is enabled. Speeds up chunk updates significantly, and increases framerate when there aren't many chunk updates. However, during heavy chunk updating (e.g. when loading a world) it decreases the framerate as a side effect of not being as lazy. [default: false]
+
+### ofUnlockCustomSkyMinRenderDistance
+Allows custom sky rendering in OptiFine D6 when using a render distance lower than 8. [default: true]
+
+### uncapCreateWorldGuiTextFieldLength
+Uncap max length for world name and world seed in the world creation GUI. (By default, it's capped at 32.) [default: false]
 
