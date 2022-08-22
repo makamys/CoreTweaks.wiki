@@ -21,7 +21,7 @@ Restore interdimensional travel sound (travel.ogg). Fixes MC-233, fixed in 1.9 [
 # diagnostics
 
 ### coreTweaksCommand
-Enables /coretweaks command [default: true]
+Enables the /coretweaks command, used to access various diagnostics. Invoke it in-game for additional information. [default: true]
 
 ### crasher
 Enables debug feature that crashes the game when pressing certain key combinations. [default: false]
@@ -30,13 +30,16 @@ Enables debug feature that crashes the game when pressing certain key combinatio
 Creates a report of how long each step of startup loading took in ./coretweaks/out/fml_bar_profiler.csv. [default: false]
 
 ### frameProfilerHooks
-Insert hooks that lets the frame profiler profile various parts of frame rendering. Highly recommended if you are using the frame profiler. [default: false]
+Insert hooks that lets the frame profiler profile various parts of frame rendering. If this is disabled, the frame profiler will only be able to show very limited information. [default: false]
 
 ### frameProfilerPrint
 Print render tick times to log periodically. [default: false]
 
+### frameProfilerStartEnabled
+Automatically start frame profiler as soon as the game starts. [default: false]
+
 ### profilerMethods
-Comma-separated list of methods to profile. The results will be written to ./coretweaks/out/profiler-<timestamp>.csv. Currently only the call count is measured. Method names have the syntax of `<canonical class name>.<method name>`, like `some.package.SomeClass.method`. [default: ]
+Comma-separated list of methods to profile. The results will be written to ./coretweaks/out/profiler-&lt;timestamp>.csv. Currently only the call count is measured. Method names have the syntax of `<canonical class name>.<method name>`, like `some.package.SomeClass.method`. [default: ]
 
 ### serverRunTimePrinter
 Prints server run time. [default: false]
@@ -47,10 +50,10 @@ Render world in wireframe mode. Tip: If this is enabled when the game is started
 # optimizations
 
 ### clientChunkMap
-Faster implementation of ChunkProviderClient#chunkMapping. From 1.16 (I don't know when exactly it was added). Might be a little buggy (it should only cause client-side errors though). [default: false]
+(WIP) Faster implementation of ChunkProviderClient#chunkMapping. From 1.16 (I don't know when exactly it was added). Might be a little buggy (it should only cause client-side errors though). [default: false]
 
 ### fastFolderTexturePack
-Cache the file paths contained in folder resource packs. Fixes the extreme load time penalty they cause in large modpacks. [default: true]
+Cache the file paths contained in folder resource packs. Fixes the immense slowdown they add to the loading of large modpacks. [default: true]
 
 ### fcOptimizeTextureUpload
 Removes the call to GL11#getInteger in FastCraft's texture upload handler during texture stitching and uses a cached value instead. Fixes the slowness of texture stitching that happens when OptiFine and FastCraft are both present, and mipmapping is enabled. [default: true]
@@ -76,8 +79,8 @@ Cache jar discoverer results (and fix a memory leak as a nice bonus). [default: 
 ### ofOptimizeWorldRenderer
 Replaces the reflection OptiFine uses to access Forge methods in WorldRenderer#updateRenderer with direct calls to those methods. Small speedup during chunk updates. [default: true]
 
-### threadedTextureLoader
-Use multi-threaded texture loading when stitching textures? Placebo. [default: false]
+### tcpNoDelay
+Sets TCP_NODELAY to true, reducing network latency in multiplayer. Works on server as well as client. From Minecraft 1.12 (added in 1.8.1). [default: true]
 
 ### threadedTextureLoaderThreadCount
 How many threads to use for loading textures? (0: auto (all cores)) [range: 0 ~ 2147483647, default: 0]
@@ -85,13 +88,15 @@ How many threads to use for loading textures? (0: auto (all cores)) [range: 0 ~ 
 ### transformerCache
 The type of transformer caching to use.
 
-NONE: None
+* NONE: None
 
-LITE: Cache individual transformations of select transformers. Reduces startup time. Safe.
+* LITE: Cache individual transformations of select transformers. Reduces startup time. Safe.
 
-FULL: Cache the entire transformer chain. Reduces startup time further, but breaks with many mods. [default: LITE]
+* FULL: Cache the entire transformer chain. Reduces startup time further, but breaks with many mods. [default: LITE]
 
 # transformer_cache_full
+
+Options for the full caching class transformer. (only appliable if it's enabled)
 
 ### badClasses
 Sometimes caching classes can cause problems. Classes in this list will not be cached.
@@ -103,64 +108,71 @@ Comma-separated list of transformers for which the view of the transformer chain
 
 
 
-The caching class transformer replaces the transformer chain with just itself.
-
-This creates conflicts with certain other transformers which also access the transformer chain,
-
-which can result in the game crashing.
+The caching class transformer replaces the transformer chain with just itself. This creates conflicts with certain other transformers which also access the transformer chain, which can result in the game crashing.
 
 To solve this, our transformer will restore the view of the transformer chain while these transformers are running.
 
 
 
-How to find bad transformers? If you see another transformer's name in your crash log,
-
-or see its name in one of the iterator stack traces printed in debug mode,
-
-adding it to this list may solve the problem.
+How to find bad transformers? If you see another transformer's name in your crash log, or see its name in one of the iterator stack traces printed in debug mode, adding it to this list may solve the problem.
 
  [default: org.spongepowered.asm.mixin.transformer.Proxy,appeng.transformer.asm.ApiRepairer,com.mumfrey.liteloader.transformers.ClassOverlayTransformer+]
 
 ### modFilesToIgnore
-Comma-separated list of mod files to ignore modifications of when deciding if a cache rebuild
+Comma-separated list of mod files to ignore modifications of when deciding if a cache rebuild should be triggered.
 
-should be triggered.
-
-If your cache keeps getting rebuilt even though you haven't changed any mods, look for deranged
-
-mod files and add them to this list. [default: CMD files.jar]
+If your cache keeps getting rebuilt even though you haven't changed any mods, look for deranged mod files and add them to this list. [default: CMD files.jar]
 
 ### recentCacheSize
-Cached class bytecode is removed from memory after being used, but the most recent N are kept around
-
-because the same class is often transformed more than once. This option sets the value of that N.
+Cached class bytecode is removed from memory after being used, but the most recent N are kept around because the same class is often transformed more than once. This option sets the value of that N.
 
 (Set to -1 to keep class bytecode in RAM forever) [range: -1 ~ 2147483647, default: 512]
 
 ### verbosity
-0: Only print the essential messages.
+* 0: Only print the essential messages.
 
-1: Print when the cache gets saved.
+* 1: Print when the cache gets saved.
 
-2: Debug mode. Turn this on to log a bunch of stuff that can help find the cause of a crash. [range: 0 ~ 2, default: 1]
+* 2: Debug mode. Turn this on to log a bunch of stuff that can help find the cause of a crash. [range: 0 ~ 2, default: 1]
 
 # transformer_cache_lite
+
+Options for the lite caching class transformer. (only appliable if it's enabled)
 
 ### transformersToCache
 Canonical class names of the transformers that should be cached. [default: [cpw.mods.fml.common.asm.transformers.DeobfuscationTransformer], [codechicken.core.asm.MCPDeobfuscationTransformer], [net.minecraftforge.classloading.FluidIdTransformer], [cpw.mods.fml.common.asm.transformers.SideTransformer], [cpw.mods.fml.common.asm.transformers.TerminalTransformer]]
 
 # tweaks
 
+In addition to these settings, there are some tweaks that are activated via JVM flags:
+
+* -Dcoretweaks.launchWorld=WORLD : Automatically loads the world with the folder name WORLD once the main menu is reached. WORLD can be left blank, in this case the most recently played world will be loaded. Hold down shift when the main menu appears to cancel the automatic loading.
+
+* -Dcoretweaks.launchMinimized : Launch Minecraft minimized. Only implemented on Windows at the moment.
+
+* -Dcoretweaks.launchOnDesktop=NUMBER : Launch Minecraft on the virtual desktop with ordinal NUMBER. Only implemented on Linux at the moment. xprop has to be installed for it to work. Only tested on Openbox.
+
+### autoLoadDingOnWorldEntry
+Ding once auto-loaded world is loaded. [default: true]
+
+### autoLoadPauseOnWorldEntry
+Pause some ticks after auto-loaded world is loaded.
+
+Delaying the pausing can be useful because some initialization like chunk updates won't happen while the game is paused. [default: true]
+
+### autoLoadPauseWaitLength
+How many ticks to wait before pausing an auto-loaded world. [range: 0 ~ 2147483647, default: 20]
+
 ### cloudHeightCheck
 Lets you tweak the condition used to decide whether to render opaque or transparent clouds.
 
-UNCHANGED: Don't change anything
+* UNCHANGED: Don't change anything
 
-VARIABLE_CORRECTED: Keep vanilla behavior of rendering clouds as opaque when the player is below them and transparent otherwise, but with the turning point corrected to match the cloud height even when the world provider has a different cloud height than 128. Also provides a fix for OptiFine's bug where clouds disappear when the player is between Y=128 and the cloud height level when they are raised.
+* VARIABLE_CORRECTED: Keep vanilla behavior of rendering clouds as opaque when the player is below them and transparent otherwise, but with the turning point corrected to match the cloud height even when the world provider has a different cloud height than 128. Also provides a fix for OptiFine's bug where clouds disappear when the player is between Y=128 and the cloud height level when they are raised.
 
-ALWAYS_TRANSPARENT: Always render clouds as transparent (how it is in b1.7.3 and 1.15+)
+* ALWAYS_TRANSPARENT: Always render clouds as transparent (how it is in b1.7.3 and 1.15+)
 
-ALWAYS_OPAQUE: Always render clouds as opaque
+* ALWAYS_OPAQUE: Always render clouds as opaque
 
 ### crashHandler
 Lets you survive crashes without the game exiting, usually. Not compatible with other mods that do the same thing. [default: true]
@@ -169,10 +181,13 @@ Lets you survive crashes without the game exiting, usually. Not compatible with 
 Disables fog. Simple as. [default: false]
 
 ### forceUncapFramerate
-Uncaps framerate even when framelimiter is enabled. The framerate limit will only be used to decide how much time to spend updating chunks each frame. Vanilla Beta 1.7.3 behavior. It seems to make things worse though, at least with OptiFine. [default: false]
+EXPERIMENTAL: Uncaps framerate even when framelimiter is enabled. The framerate limit will only be used to decide how much time to spend updating chunks each frame. Vanilla Beta 1.7.3 behavior. It seems to make things worse though, at least with OptiFine. [default: false]
 
 ### lightFixStare
 Causes lighting updates around the block the player is looking at. A workaround for lighting errors that lets you fix them by staring at them. Useful in the Nether. [default: true]
+
+### mainMenuContinueButton
+Add a button to the main menu that loads the last played world. [default: false]
 
 ### minFarPlaneDistance
 The distance of the view fustrum's far plane will be clamped above this value. Setting this to 180 or higher fixes clipping in OptiFine's custom skybox that happens when using lower render distances. Set this to a negative value to disable this tweak. [range: -1.0 ~ 3.4028235E38, default: 180.0]
