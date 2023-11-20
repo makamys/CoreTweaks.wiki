@@ -6,19 +6,24 @@
 * **fix_entity_tracking**<br>Backports most of https://github.com/MinecraftForge/MinecraftForge/pull/5160, a patch that fixes minecarts duplicating and vanishing. [default: true]
 * **fix_forge_chat_link_crash**<br>Fixes crash when certain invalid URLs appear in chat.<br>Compatibility note: Not compatible with `fixUrlDetection` in Hodgepodge 1.6.14 and higher, which does the same (this feature will be disabled). [default: true]
 * **fix_heightmap_range**<br>Fixes heightmap calculation not including the top layer of 16x16x16 regions, causing lighting errors (MC-7508)<br>Compatibility note: Not compatible with LUMINA, which ostensibly accomplishes the same thing (this feature will be disabled). [default: true]
+* **fix_intel_rendering**<br>Fixes rendering bug that causes the entire screen to get filled with a single color when using Intel drivers. Thanks to PheonixVX and TheMasterCaver for identifying the reason. [default: true]
+    * **useAlternateIntelRenderingFix**<br>Fix the rendering issue in an alternate, more intrusive way, which is how the fix was originally prescribed. Try enabling this if the issue still happens. [default: false]
 * **fix_small_entity_swim**<br>Fixes bug in entity swimming code resulting in small entities (ones with hitboxes less than 0.8 units tall, such as DMod's foxes) being prone to drowning. [default: true]
-* **gui_click_sound**<br>Fixes click sounds not playing in guis with scroll bars (e.g. the video settings screen.) [default: true]
+* **forge_fix_logger_class_loading_error**<br>Fixes the NoClassDefFoundError that can occur when FML logs an exception originating from a coremod, losing the original exception in the process. This ostensibly happens due to a bug in the version of log4j that 1.7.10 ships with. [default: true]
+* **gui_click_sound**<br>Fixes click sounds not playing in guis with scroll bars (e.g. the video settings screen). [default: true]
 * **restore_travel_sound**<br>Restore interdimensional travel sound (travel.ogg). Fixes MC-233, fixed in 1.9 [default: true]
 
 # diagnostics
 
+* **detect_data_watcher_id_conflicts**<br>Emit warning when a mod registers a typed DataWatcher object in an already occupied ID slot (vanilla only warns in the typeless registration method). [default: true]
+    * **detectDataWatcherIdConflictCulprit**<br>Keep track of all registration stack traces, and print which ones conflict. Off by default because it adds some overhead to DataWatcher object registration. [default: false]
 * **enhance_map_storage_errors**<br>Makes MapStorage's errors more informative. [default: true]
 
 # optimizations
 
 * **exclude_library_transformation**<br>Exclude libraries from being transformed. Speeds up startup slightly. This will break any mods that try to transform these libraries, though that's fairly unlikely. [default: true]
     * **excludeLibraryTransformationPackages**<br>Packages that should be added as class transformer exclusions.<br>(This list will be reset every time the config is loaded if the first element is ':resetOnLoad') [default: [:resetOnLoad], [com.google.gson.], [joptsimple.], [io.netty.], [gnu.trove.], [kotlin.]]
-* **fast_default_resource_pack**<br>Cache the folders contained in DefaultResourcePacks. Makes the biggest difference in dev environments and on slow file systems (looking at you Windows.) [default: true]
+* **fast_default_resource_pack**<br>Cache the folders contained in DefaultResourcePacks. Makes the biggest difference in dev environments and on slow file systems (looking at you Windows). [default: true]
 * **fast_folder_resource_pack**<br>Cache the file paths contained in folder resource packs. Eliminates the immense slowdown they add to the loading of large modpacks. [default: true]
 * **forge_fast_deobfuscation_remapper**<br>Reduces the unnecessary work FMLDeobfuscationRemapper does when we are in a deobfuscated (i.e. development) environment. [default: true]
 * **forge_fast_progress_bar**<br>Don't update progress bar on steps. Only active if splash is disabled. [default: true]
